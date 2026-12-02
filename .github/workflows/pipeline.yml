@@ -24,7 +24,6 @@ jobs:
       - name: Smoke test container
         run: |
           docker run --rm -d -p 127.0.0.1:8080:80 slava-atr-ci-cd-lab:ci
-          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/ -o page.html
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/ -o page.html
           grep -F 'slava-atr' page.html
           echo OK
-          
