@@ -1,0 +1,30 @@
+name: Pipeline
+
+on: [push, pull_request]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Lint HTML
+        run: npx --yes htmlhint index.html
+
+      - name: Build Docker image
+        run: docker build -t slava-atr-ci-cd-lab:ci .
+
+      - name: Smoke test container
+        run: |
+          docker run --rm -d -p 127.0.0.1:8080:80 slava-atr-ci-cd-lab:ci
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/ -o page.html
+          grep -F 'slava-atr' page.html
+          echo OK
+          
