@@ -27,3 +27,27 @@ jobs:
           curl -fsS --retry 5 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/ -o page.html
           grep -F 'slava-atr' page.html
           echo OK
+
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build and push
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx create --driver docker-container --use
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
+            -t ghcr.io/slava-atr/slava-atr-ci-cd-lab:latest \
+            --push .
